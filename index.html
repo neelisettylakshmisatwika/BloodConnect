@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blood Connect</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@300;400;600;700;800&family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0f0f12; --fg:#f7f7fb; --muted:#b8b8c7; --brand:#e21b3c; --accent:#7f5af0; --card:#15161b; --glass:rgba(255,255,255,.08);
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family: 'Poppins', system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
+      color:var(--fg); background:linear-gradient(180deg,#0b0b10,#121218 60%, #101418);
+    }
+    a{color:inherit; text-decoration:none}
+    button{cursor:pointer}
+    .container{max-width:1100px; margin:0 auto; padding:0 20px}
+
+    /* NAV */
+    .nav{position:sticky; top:0; z-index:50; backdrop-filter:saturate(140%) blur(10px); background:linear-gradient(90deg, rgba(15,15,18,.85), rgba(18,18,25,.65)); border-bottom:1px solid rgba(255,255,255,.06)}
+    .nav-inner{display:flex; align-items:center; justify-content:space-between; height:70px}
+    .brand{display:flex; align-items:center; gap:12px}
+    .brand h1{margin:0; font-size:24px; letter-spacing:.5px; font-weight:800; position:relative;}
+    .brand h1 .drop{font-size:26px; filter:drop-shadow(0 2px 6px rgba(226,27,60,.6))}
+    .brand .wordmark{
+      background: conic-gradient(from 180deg, #ff4d4d, #ff6a00, #ffd400, #7eff6a, #52d5ff, #7f5af0, #ff4d4d);
+      -webkit-background-clip:text; background-clip:text; color:transparent; animation: spin 6s linear infinite;
+    }
+    @keyframes spin { to { filter:hue-rotate(360deg); } }
+
+    .nav-links{display:flex; align-items:center; gap:18px}
+    .nav-links a{opacity:.85}
+    .nav-links a.active{opacity:1; font-weight:700}
+    .pill{padding:8px 14px; border-radius:999px; background:var(--glass); border:1px solid rgba(255,255,255,.08)}
+
+    .profile{display:flex; align-items:center; gap:10px}
+    .avatar{width:36px; height:36px; border-radius:50%; background:linear-gradient(135deg,#e21b3c,#7f5af0); display:grid; place-items:center; font-weight:700}
+    .menu{position:relative}
+    .menu-panel{position:absolute; right:0; top:52px; width:280px; background:#121218; border:1px solid rgba(255,255,255,.08); border-radius:16px; padding:14px; box-shadow:var(--shadow); display:none}
+    .menu-panel.show{display:block}
+    .menu-panel h4{margin:.25rem 0 .5rem 0}
+    .menu-panel .row{display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px dashed rgba(255,255,255,.08)}
+    .menu-panel .row:last-child{border-bottom:none}
+    .menu-actions{display:flex; gap:10px; margin-top:10px}
+
+    /* SECTIONS */
+    section{display:none; min-height:calc(100vh - 70px)}
+    section.show{display:block}
+
+    /* HOME (neon hero) */
+    #home{display:grid; align-items:center}
+    .hero{display:grid; grid-template-columns:1.1fr .9fr; gap:30px; padding:60px 0}
+    .hero-card{background:radial-gradient(1000px 400px at 10% 0%, rgba(226,27,60,.15), transparent),
+                linear-gradient(180deg, rgba(127,90,240,.10), rgba(127,90,240,.02));
+      border:1px solid rgba(255,255,255,.08); border-radius:24px; padding:30px; box-shadow:var(--shadow)}
+    .hero h2{font-size:48px; margin:0 0 10px 0; line-height:1.05}
+    .hero p{color:var(--muted)}
+    .cta{display:flex; gap:12px; margin-top:18px}
+    .btn{padding:12px 18px; border-radius:14px; border:1px solid rgba(255,255,255,.1); background:linear-gradient(180deg,#1d1f26,#161821); color:var(--fg); font-weight:600}
+    .btn.primary{background:linear-gradient(180deg,#e21b3c,#b5122c); border-color:#ff5876}
+    .stat-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:14px}
+    .stat{background:var(--card); border:1px solid rgba(255,255,255,.06); border-radius:18px; padding:18px; text-align:center}
+
+    /* LOGIN (glassmorphism) */
+    #login .wrap{display:grid; place-items:center; padding:60px 0}
+    .glass{width:100%; max-width:740px; background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+      border:1px solid rgba(255,255,255,.1); border-radius:26px; padding:26px; box-shadow:var(--shadow); backdrop-filter: blur(10px)}
+    .tabs{display:flex; gap:8px; margin-bottom:14px}
+    .tabs .tab{flex:1; text-align:center; padding:10px; border-radius:12px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.06)}
+    .tabs .tab.active{background:linear-gradient(180deg,#7f5af0,#5f40d0)}
+    .form{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+    .form .full{grid-column:1 / -1}
+    label{font-size:12px; opacity:.8}
+    input, select, textarea{width:100%; padding:12px 12px; border-radius:12px; background:#0f1217; border:1px solid rgba(255,255,255,.12); color:var(--fg)}
+
+    /* REGISTER (card deck) */
+    #register .cards{display:grid; grid-template-columns:repeat(2,1fr); gap:16px; padding:40px 0}
+    .card{background:linear-gradient(180deg,#12141b,#0f1216); border:1px solid rgba(255,255,255,.08); border-radius:22px; padding:20px}
+    .badge{display:inline-block; padding:6px 10px; border-radius:999px; font-size:12px; border:1px solid rgba(255,255,255,.12)}
+
+    /* EMERGENCY (alarm theme) */
+    #emergency{background: radial-gradient(700px 200px at 10% 0%, rgba(226,27,60,.18), transparent);}
+    #emergency .wrap{padding:50px 0; display:grid; grid-template-columns:1.2fr .8fr; gap:24px}
+    .alarm{background:linear-gradient(180deg,#2a0c13,#16090c); border:1px solid rgba(240,80,80,.22); box-shadow:0 0 0 1px rgba(226,27,60,.35) inset, var(--shadow); border-radius:22px; padding:24px}
+    .alarm h3{margin:0 0 6px 0}
+    .alarm p{color:#ffc6cf}
+
+    /* ABOUT (soft paper) */
+    #about{background:linear-gradient(180deg,#101015,#0f0f13)}
+    #about .paper{background:repeating-linear-gradient(0deg, #15161a, #15161a 28px, #14151a 28px, #14151a 56px);
+      border:1px solid rgba(255,255,255,.06); border-radius:22px; padding:22px}
+
+    /* DASHBOARD */
+    #dashboard .grid{display:grid; grid-template-columns:1fr 1fr; gap:16px; padding:30px 0}
+    table{width:100%; border-collapse:collapse}
+    th, td{padding:10px 12px; border-bottom:1px dashed rgba(255,255,255,.08)}
+
+    /* MODAL */
+    .modal{position:fixed; inset:0; background:rgba(0,0,0,.6); display:none; align-items:center; justify-content:center; padding:20px}
+    .modal .panel{width:100%; max-width:640px; background:#11131a; border:1px solid rgba(255,255,255,.1); border-radius:18px; padding:18px}
+    .modal.show{display:flex}
+
+    .hidden{display:none !important}
+    .note{font-size:12px; color:var(--muted)}
+    .success{color:#8cee97}
+    .warn{color:#ffd18b}
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="container nav-inner">
+      <a href="#home" class="brand" id="brandLink" aria-label="Blood Connect - Home">
+        <span class="drop">🩸</span>
+        <h1><span class="wordmark">Blood&nbsp;Connect</span></h1>
+      </a>
+      <div class="nav-links">
+        <a class="pill" href="#home">Home</a>
+        <a class="pill" href="#login">Login</a>
+        <a class="pill" href="#register">Register</a>
+        <a class="pill" href="#emergency">Emergency</a>
+        <a class="pill" href="#about">About</a>
+      </div>
+      <div class="profile">
+        <div class="menu">
+          <div id="profileBtn" class="avatar" title="Profile" role="button">👤</div>
+          <div id="profileMenu" class="menu-panel" aria-live="polite">
+            <h4>Profile</h4>
+            <div class="row"><span>Name</span><strong id="pfName">—</strong></div>
+            <div class="row"><span>User Type</span><strong id="pfType">—</strong></div>
+            <div class="row"><span>Blood Group</span><strong id="pfBG">—</strong></div>
+            <div class="row"><span>City</span><strong id="pfCity">—</strong></div>
+            <div class="row"><span>Points</span><strong id="pfPoints">0</strong></div>
+            <div class="menu-actions">
+              <a class="btn" href="logout.php">Logout</a>
+              <a class="btn" href="dashboard.php">Dashboard</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <!-- HOME -->
+    <section id="home" class="show">
+      <div class="container hero">
+        <div class="hero-card">
+          <h2>Find & Donate Blood Faster</h2>
+          <p>Connect hospitals, donors, and recipients in real time. Transparent points system rewards donors—especially rare groups—so help flows both ways.</p>
+          <div class="cta">
+            <a class="btn primary" href="#register">Get Started</a>
+            <a class="btn" href="#emergency">Emergency</a>
+          </div>
+          <div class="stat-grid">
+            <div class="stat"><div class="big">🏥</div><strong id="statHosp">8</strong><div class="note">Hospitals onboard</div></div>
+            <div class="stat"><div class="big">🩸</div><strong id="statUnits">0</strong><div class="note">Units pledged</div></div>
+            <div class="stat"><div class="big">⭐</div><strong id="statPoints">0</strong><div class="note">Community points</div></div>
+          </div>
+        </div>
+        <div class="hero-card">
+          <h3>How it works</h3>
+          <ol>
+            <li>Hospitals register and verify their profiles.</li>
+            <li>Donors sign up as individuals and earn points on each donation.</li>
+            <li>Emergency tab routes donors to closest hospital.</li>
+          </ol>
+          <p class="note">(This page now posts to PHP endpoints.)</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- LOGIN -->
+    <section id="login">
+      <div class="container wrap">
+        <div class="glass">
+          <div class="tabs">
+            <button class="tab active" id="tabHospital">Hospital Login</button>
+            <button class="tab" id="tabIndividual">Individual Login</button>
+          </div>
+
+          <!-- posts to login.php -->
+          <form id="loginForm" class="form" action="login.php" method="POST">
+            <input type="hidden" name="usertype" id="loginUsertype" value="hospital">
+            <div class="full">
+              <label>Email</label>
+              <input type="email" name="email" required placeholder="name@example.com" />
+            </div>
+            <div class="full">
+              <label>Password</label>
+              <input type="password" name="password" required placeholder="••••••••" />
+            </div>
+            <div class="full">
+              <button class="btn primary" type="submit">Login</button>
+              <span class="note">No account? <a href="#register">Register</a></span>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- REGISTER -->
+    <section id="register">
+      <div class="container">
+        <div class="cards">
+          <!-- INDIVIDUAL -->
+          <div class="card">
+            <span class="badge">Individual</span>
+            <h3>Register as Donor</h3>
+
+            <!-- posts to register.php -->
+            <form id="regIndForm" class="form" action="register.php" method="POST">
+              <input type="hidden" name="user_type" value="individual">
+              <div>
+                <label>Full Name</label>
+                <input name="fullname" required placeholder="Your name" />
+              </div>
+              <div>
+                <label>Gender</label>
+                <select name="gender" required>
+                  <option value="">Select</option>
+                  <option>Female</option>
+                  <option>Male</option>
+                  <option>Non-binary</option>
+                  <option>Prefer not to say</option>
+                </select>
+              </div>
+              <div>
+                <label>Blood Group</label>
+                <select name="blood_type" required>
+                  <option value="">Select</option>
+                  <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+                  <option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
+                </select>
+              </div>
+              <div>
+                <label>City</label>
+                <select name="city" required id="indCity"></select>
+              </div>
+              <div class="full">
+                <label>Email</label>
+                <input type="email" name="email" required />
+              </div>
+              <div>
+                <label>Password</label>
+                <input type="password" name="password" required />
+              </div>
+              <div>
+                <label>Confirm Password</label>
+                <input type="password" id="indConfirm" required />
+              </div>
+              <div class="full"><button class="btn primary" type="submit">Create Individual Account</button></div>
+              <div class="full note">Individuals will be redirected after successful registration.</div>
+            </form>
+          </div>
+
+          <!-- HOSPITAL -->
+          <div class="card">
+            <span class="badge">Hospital</span>
+            <h3>Register Hospital</h3>
+
+            <!-- posts to register.php -->
+            <form id="regHosForm" class="form" action="register.php" method="POST">
+              <input type="hidden" name="user_type" value="hospital">
+              <!-- we also mirror this into fullname (hidden) so PHP has both -->
+              <input type="hidden" name="fullname" id="hosFullnameMirror">
+              <div>
+                <label>Hospital Name</label>
+                <input name="hospital_name" id="hosNameInput" required placeholder="e.g., Vignan Super Specialty" />
+              </div>
+              <div>
+                <label>City (AP)</label>
+                <select name="city" id="hosCity" required></select>
+              </div>
+              <div>
+                <label>Hospital (Directory)</label>
+                <select name="hospital_directory" id="hosList"></select>
+              </div>
+              <div class="full">
+                <label>Location</label>
+                <input name="location" placeholder="Landmark / Area" />
+              </div>
+              <div class="full">
+                <label>Email</label>
+                <input type="email" name="email" required />
+              </div>
+              <div>
+                <label>Password</label>
+                <input type="password" name="password" required />
+              </div>
+              <div>
+                <label>Confirm Password</label>
+                <input type="password" id="hosConfirm" required />
+              </div>
+              <div class="full"><button class="btn primary" type="submit">Create Hospital Account</button></div>
+              <div class="full note">Hospitals go to Dashboard after login/registration.</div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EMERGENCY -->
+    <section id="emergency">
+      <div class="container wrap">
+        <div class="alarm">
+          <h3>Emergency Donate</h3>
+          <p>If you can donate now, click the button. You'll be asked for basic details and the nearest hospital.</p>
+          <button class="btn primary" id="openDonateFromEmergency">Donate Blood</button>
+          <p class="note">(This will submit to the backend.)</p>
+        </div>
+        <div class="paper">
+          <h3>Tips</h3>
+          <ul>
+            <li>Stay hydrated; eat a healthy snack before donating.</li>
+            <li>Carry an ID and previous donation info if any.</li>
+            <li>O- donors are universal—extra points awarded here.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="about">
+      <div class="container" style="padding:40px 0;">
+        <div class="paper">
+          <h3>About Blood Connect</h3>
+          <p>Blood Connect gamifies altruism. Donors earn points for every successful donation, with multipliers for rare blood groups. Points can be redeemed when you or your family need blood.</p>
+          <div id="aboutStats" class="stat-grid"></div>
+          <div class="note">Login to see detailed stats in your PHP pages (dashboard/profile).</div>
+          <div id="personalStats" class="stat-grid" style="margin-top:10px"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOSPITAL DASHBOARD (static preview; real dashboard is dashboard.php) -->
+    <section id="dashboard">
+      <div class="container">
+        <h2>Hospital Dashboard</h2>
+        <div class="grid">
+          <div class="card">
+            <h3>Actions</h3>
+            <button class="btn primary" id="openDonate">Donate Blood</button>
+            <p class="note">Use the button to log a donation. Real records show in <a href="dashboard.php">dashboard.php</a>.</p>
+          </div>
+          <div class="card">
+            <h3>Recent Donations</h3>
+            <table>
+              <thead><tr><th>Donor</th><th>Blood</th><th>Units</th><th>Date</th></tr></thead>
+              <tbody id="donTable"><tr><td colspan="4" class="note">View actual data in dashboard.php</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- DONATE MODAL (shared) -->
+  <div id="donateModal" class="modal" role="dialog" aria-modal="true" aria-label="Donate Blood">
+    <div class="panel">
+      <div style="display:flex; justify-content:space-between; align-items:center">
+        <h3>Donate Blood</h3>
+        <button class="btn" id="closeDonate" type="button">Close</button>
+      </div>
+
+      <!-- posts to donate.php -->
+      <form id="donateForm" class="form" action="donate.php" method="POST">
+        <div>
+          <label>Donor Name</label>
+          <input name="donor_name" required />
+        </div>
+        <div>
+          <label>Blood Group</label>
+          <select name="blood_type" required>
+            <option value="">Select</option>
+            <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+            <option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
+          </select>
+        </div>
+        <div>
+          <label>Units</label>
+          <input name="units" type="number" min="1" max="5" required />
+        </div>
+        <div>
+          <label>Date</label>
+          <input name="donated_on" type="date" required />
+        </div>
+        <div class="full">
+          <label>Nearest Hospital</label>
+          <select name="hospital_name" id="nearHospital" required></select>
+        </div>
+        <div class="full">
+          <label>Remarks</label>
+          <textarea name="remarks" rows="3" placeholder="Optional notes"></textarea>
+        </div>
+        <div class="full">
+          <button class="btn primary" type="submit">Submit Donation</button>
+          <span class="note" id="donateMsg"></span>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // ------- Data (AP cities + sample hospitals) -------
+    const apCities = [
+      'Vijayawada','Guntur','Visakhapatnam','Tirupati','Nellore','Kurnool','Rajahmundry','Kakinada'
+    ];
+    const hospitalsByCity = {
+      Vijayawada:['Andhra Hospital','Manipal Hospitals Vijayawada','Ramesh Hospitals','Sentini Hospital'],
+      Guntur:['Government General Hospital Guntur','Aayush Hospitals','Sai Super Specialty'],
+      Visakhapatnam:['KIMS ICON','Care Hospitals Vizag','SevenHills Hospital','Apollo Hospitals Vizag'],
+      Tirupati:['SVIMS','Apollo Hospitals Tirupati','BIRRD Hospital'],
+      Nellore:['Narayana Medical College Hospital','Care Hospitals Nellore'],
+      Kurnool:['Govt General Hospital Kurnool','KIMS Kurnool'],
+      Rajahmundry:['Star Hospitals Rajahmundry','KIMS Rajahmundry'],
+      Kakinada:['Apollo Hospitals Kakinada','GSL Medical College Hospital']
+    };
+
+    // ------- Helpers -------
+    const $ = (q,root=document)=>root.querySelector(q);
+    const $$ = (q,root=document)=>Array.from(root.querySelectorAll(q));
+
+    // ------- Routing (same UI behavior) -------
+    function show(id){
+      $$('main section').forEach(s=>s.classList.remove('show'));
+      (document.getElementById(id)||document.getElementById('home')).classList.add('show');
+      $$('.nav-links a').forEach(a=>{
+        a.classList.toggle('active', a.getAttribute('href') === '#'+id);
+      });
+    }
+    window.addEventListener('hashchange', ()=> show((location.hash||'#home').replace('#','')));
+
+    // ------- Init selects -------
+    function fillCities(sel){
+      sel.innerHTML = '<option value="">Select</option>' + apCities.map(c=>`<option>${c}</option>`).join('');
+    }
+    fillCities($('#indCity')); fillCities($('#hosCity'));
+
+    function updateHospitals(){
+      const city = $('#hosCity').value || apCities[0];
+      const list = hospitalsByCity[city]||[];
+      $('#hosList').innerHTML = '<option value="">Select</option>' + list.map(h=>`<option>${h}</option>`).join('');
+      $('#nearHospital').innerHTML = Object.entries(hospitalsByCity)
+        .flatMap(([c,hs])=>hs.map(h=>`<option value="${h}">${h} (${c})</option>`)).join('');
+    }
+    $('#hosCity').addEventListener('change', updateHospitals);
+    updateHospitals();
+
+    // ------- Login tabs -> set hidden usertype for PHP -------
+    let loginType = 'hospital';
+    $('#tabHospital').addEventListener('click',()=>{
+      loginType = 'hospital';
+      $('#tabHospital').classList.add('active');
+      $('#tabIndividual').classList.remove('active');
+      $('#loginUsertype').value = 'hospital';
+    });
+    $('#tabIndividual').addEventListener('click',()=>{
+      loginType = 'individual';
+      $('#tabIndividual').classList.add('active');
+      $('#tabHospital').classList.remove('active');
+      $('#loginUsertype').value = 'individual';
+    });
+
+    // ------- Basic client-side checks (do NOT stop PHP redirects unless invalid) -------
+    $('#regIndForm').addEventListener('submit', (e)=>{
+      const pass = $('#regIndForm [name="password"]').value.trim();
+      const confirm = $('#indConfirm').value.trim();
+      if(pass !== confirm){
+        e.preventDefault();
+        alert('Passwords do not match');
+      }
+    });
+
+    $('#regHosForm').addEventListener('submit', (e)=>{
+      const pass = $('#regHosForm [name="password"]').value.trim();
+      const confirm = $('#hosConfirm').value.trim();
+      if(pass !== confirm){
+        e.preventDefault();
+        alert('Passwords do not match');
+        return;
+      }
+      // mirror hospital_name into fullname so your register.php (unified users table) gets both
+      $('#hosFullnameMirror').value = $('#hosNameInput').value;
+    });
+
+    // ------- Profile menu toggle -------
+    $('#profileBtn').addEventListener('click', ()=> $('#profileMenu').classList.toggle('show'));
+    document.addEventListener('click',(e)=>{ if(!e.target.closest('.menu')) $('#profileMenu').classList.remove('show'); });
+
+    // ------- Donate modal open/close (submits to donate.php) -------
+    const donateModal = $('#donateModal');
+    const openDonate = ()=> donateModal.classList.add('show');
+    const closeDonate = ()=> donateModal.classList.remove('show');
+    $('#openDonate').addEventListener('click', openDonate);
+    $('#openDonateFromEmergency').addEventListener('click', openDonate);
+    $('#closeDonate').addEventListener('click', closeDonate);
+
+    // ------- Start -------
+    show((location.hash||'#home').replace('#',''));
+    // simple placeholders
+    $('#aboutStats').innerHTML = `
+      <div class="stat"><strong>${Object.values(hospitalsByCity).reduce((a,b)=>a+b.length,0)}</strong><div class="note">Hospitals in directory</div></div>
+      <div class="stat"><strong>—</strong><div class="note">Total donations (see dashboard)</div></div>
+      <div class="stat"><strong>—</strong><div class="note">Community points</div></div>`;
+    $('#personalStats').innerHTML = '<div class="note">Login to see your details on profile.php</div>';
+  </script>
+</body>
+</html>
